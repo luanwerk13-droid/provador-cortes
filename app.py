@@ -92,6 +92,14 @@ st.set_page_config(page_title="Provador de Cortes", page_icon="💈")
 st.title("💈 Provador de cortes de cabelo")
 st.write("Envie uma selfie de frente, peça sugestões ou escolha um corte.")
 
+senha_correta = os.environ.get("APP_SENHA")
+if not senha_correta:
+    st.error("Senha de acesso não configurada.")
+    st.stop()
+if st.text_input("Senha de acesso", type="password") != senha_correta:
+    st.info("Digite a senha para usar o app.")
+    st.stop()
+
 api_key = os.environ.get("GEMINI_API_KEY")
 if not api_key:
     st.error("Chave não encontrada. Defina a variável de ambiente GEMINI_API_KEY.")
