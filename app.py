@@ -92,13 +92,27 @@ st.set_page_config(page_title="Provador de Cortes", page_icon="💈")
 st.title("💈 Provador de cortes de cabelo")
 st.write("Envie uma selfie de frente, peça sugestões ou escolha um corte.")
 
-senha_correta = os.environ.get("APP_SENHA")
-if not senha_correta:
-    st.error("Senha de acesso não configurada.")
+if not st.user.is_logged_in:
+    st.info("Entre com sua conta Google para usar o app.")
+    if st.button("Entrar com Google", key="entrar"):
+        st.login()
     st.stop()
-if st.text_input("Senha de acesso", type="password") != senha_correta:
-    st.info("Digite a senha para usar o app.")
+
+email = (st.user.email or "").lower()
+autorizados = [
+    e.strip().lower()
+    for e in os.environ.get("EMAILS_AUTORIZADOS", "").split(",")
+    if e.strip()
+]
+if email not in autorizados:
+    st.error(f"O e-mail {email} ainda não tem acesso. Peça a liberação ao responsável.")
+    if st.button("Sair", key="sair1"):
+        st.logout()
     st.stop()
+
+st.caption(f"Conectado como {email}")
+if st.button("Sair", key="sair2"):
+    st.logout()
 
 api_key = os.environ.get("GEMINI_API_KEY")
 if not api_key:
